@@ -1,5 +1,4 @@
-from app.services import products_services
-from app.services import embedding
+from app.services import products_services, embedding, search_products
 
 import pytest
 
@@ -42,5 +41,3 @@ class TestIntProductUpdate:
         assert updated_product.id == new_product.id
         assert updated_product.name == product_update_input.name
         assert updated_product.description == valid_input_product_create.description
-
-        
