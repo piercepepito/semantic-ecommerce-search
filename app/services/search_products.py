@@ -1,6 +1,6 @@
-from sqlalchemy import Select
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy import Select, func
+from sqlalchemy.orm import Session, DeclarativeBase
+from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 
 from app.core import exceptions
 
@@ -12,6 +12,47 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+def exact_keyword_search(session: Session, 
+                         search_query: str,
+                         model: type[DeclarativeBase], 
+                         k: int = 10) -> list:
+    """
+    uses an exact keyword search to find the products based on the query
+
+    Args:
+        session: a SQLAlchemt ORM session, used to connect to the db
+        search_query: user's search query
+        model: type of ORM model being used
+        k: total amount of items returned from the sql query
+    Returns:
+        list: a list of ORM Model objects
+    """
+    try:
+        logging.info(f"Retrieving dataset using exact keyword search: {search_query}")
+        query_vector = func.websearch_to_tsquery("english", search_query)
+
+        stmt = (
+            Select(model)
+            .where(model.search_vector.op("@@")(query_vector))
+            .order_by(func.ts_rank(model.search_vector, query_vector).desc())
+            .limit(limit=k)
+        )
+
+        products_returned = session.execute(stmt).scalars().all()
+        logging.info("Succesfuilly retrieved data from exact keyword search method")
+
+        return products_returned
+    
+    except DBAPIError as e:
+        logging.exception("A database error occured while trying to search for products")
+        raise exceptions.DatabaseStorageError("database error occured while trying to find the product. Please try again later.") from e
+    except SQLAlchemyError as e:
+        logging.exception("SQL Alchemy search failed")
+        raise exceptions.DatabaseStorageError("SQL Alchemy error occured") from e
+    except Exception as e:
+        logging.exception("An unexpected error occured while trying to search for products")
+        raise exceptions.DatabaseStorageError("An unexpected error occured while trying to search for products.") from e
+    
 def semantic_search_product(search_query: str,
                    session:Session,
                    model = Products, 
@@ -54,10 +95,13 @@ def semantic_search_product(search_query: str,
     
     except DBAPIError as e:
         logger.exception("Database error occured while searching query from database")
-        raise exceptions.DatabaseStorageError("A database error occured while searching products in the database. Try again later.")
+        raise exceptions.DatabaseStorageError("A database error occured while searching products in the database. Try again later.") from e
+    except SQLAlchemyError as e:
+        logging.exception("SQL Alchemy search failed")
+        raise exceptions.DatabaseStorageError("SQL Alchemy error occured") from e
     except Exception as e:
         logger.exception("An unexpected error occured")
-        raise exceptions.DatabaseStorageError("An unexpected error occured while searching for similar products.")
+        raise exceptions.DatabaseStorageError("An unexpected error occured while searching for similar products.") from e
 
 def fallback_product_search(
         session: Session,
@@ -73,9 +117,12 @@ def fallback_product_search(
         logging.info("Succesfully retrieved fallback product options")
         return results
 
-    except DBAPIError:
+    except DBAPIError as e:
         logging.exception("Database error occured while searching query from database")
-        raise exceptions.DatabaseStorageError("Database error occured while searching fallback options")
-    except Exception:
+        raise exceptions.DatabaseStorageError("Database error occured while searching fallback options") from e
+    except SQLAlchemyError as e:
+        logging.exception("SQL Alchemy search failed")
+        raise exceptions.DatabaseStorageError("SQL Alchemy error occured") from e
+    except Exception as e:
         logging.exception("An unexpected error occured")
-        raise exceptions.DatabaseStorageError("An unexpected error occured while retrieving fallback options")
+        raise exceptions.DatabaseStorageError("An unexpected error occured while retrieving fallback options") from e
