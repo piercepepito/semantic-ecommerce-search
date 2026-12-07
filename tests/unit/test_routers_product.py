@@ -13,7 +13,8 @@ from uuid import uuid4
 
 class TestCreateProduct:
     @patch("app.services.products_services.Session")
-    def test_db_api_error(self, mock_session, valid_input_product_create):
+    def test_db_api_error(self, mock_session, 
+                          valid_input_product_create):
 
         mock_session.add.side_effect = DBAPIError(
             "Simulated db error",
