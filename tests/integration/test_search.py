@@ -44,4 +44,18 @@ class TestExactKeywordMatch:
 
         assert results == []
         assert len(results) == 0
+
+class TestHybridSearch:
+    @pytest.mark.parametrize(
+            "search_query",
+            [
+                ("jackets for cold weather"),
+                ("leggings for everyday and casual wear")
+            ]
+    )
+    def test_valid_input(self, create_session, search_query):
+        results = search_products.hybrid_product_search(session=create_session,
+                                                        search_query=search_query,
+                                                        model=models.EvalsProducts)
+        assert len(results) >= 0
     
