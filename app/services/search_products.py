@@ -149,6 +149,7 @@ def fallback_product_search(
 
 def hybrid_product_search(session: Session,
                           search_query: str,
+                          embedding_services: embedding.EmbeddingService = embedding.EmbeddingService(),
                           model = Products) -> list:
     """
     Combines the results of semantic and exact keyword search algorithms and reranks the product order
@@ -164,6 +165,7 @@ def hybrid_product_search(session: Session,
         logging.info("Attempting hybrid search")
         semantic_results = semantic_search_product(session=session,
                                                 search_query=search_query,
+                                                embedding_services=embedding_services,
                                                 model=model)
         exact_keyword_results = exact_keyword_search(session=session,
                                                     search_query=search_query,
