@@ -5,6 +5,7 @@ This portolfio project is a combination of classic product search and an AI powe
 
 ## Architecture
 
+``` mermaid
 flowchart TD
     A[Product Request] --> B[FastAPI Product Endpoint]
     B --> C[Product Service]
@@ -14,6 +15,7 @@ flowchart TD
     F --> G[Store Product and Embedding]
     G --> H[(Supabase PostgreSQL)]
     H --> I[Generated Full-text Search Vector]
+```
 
 ## Tech stack
 | Component | Responsibility | 
