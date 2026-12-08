@@ -159,35 +159,40 @@ def hybrid_product_search(session: Session,
     Returns:
         list: a list of ORM objects
     """
-    semantic_results = semantic_search_product(session=session,
-                                               search_query=search_query,
-                                               model=model)
-    exact_keyword_results = exact_keyword_search(session=session,
-                                                 search_query=search_query,
-                                                 model=model)
+    try:
+        logging.info()
+        semantic_results = semantic_search_product(session=session,
+                                                search_query=search_query,
+                                                model=model)
+        exact_keyword_results = exact_keyword_search(session=session,
+                                                    search_query=search_query,
+                                                    model=model)
 
-    search_list_append = list(enumerate(exact_keyword_results)) + list(enumerate(semantic_results))
+        search_list_append = list(enumerate(exact_keyword_results)) + list(enumerate(semantic_results))
 
-    uuids = set([uuid.id for position, uuid in search_list_append])
+        uuids = set([uuid.id for position, uuid in search_list_append])
 
-    product_position_score={}
-    for uuid_index, uuid in enumerate(uuids):
-        indices = [position+1 for position, value_append in search_list_append if value_append.id == uuid]
+        product_position_score={}
+        for uuid_index, uuid in enumerate(uuids):
+            indices = [position+1 for position, value_append in search_list_append if value_append.id == uuid]
 
-        rrf_initial = [_compute_RRF(rank = position) for position in indices]
-        rrf = _sum_nums(*rrf_initial)
+            rrf_initial = [_compute_RRF(rank = position) for position in indices]
+            rrf = _sum_nums(*rrf_initial)
 
-        product_position_score[uuid] = rrf
+            product_position_score[uuid] = rrf
 
-    sorted_scores = sorted(product_position_score.items(), key=lambda item: item[1], reverse=True)
+        sorted_scores = sorted(product_position_score.items(), key=lambda item: item[1], reverse=True)
 
-    results = {
-        product.id: product
-        for product in exact_keyword_results + semantic_results
-    }
+        results = {
+            product.id: product
+            for product in exact_keyword_results + semantic_results
+        }
 
-    ranked_results = [
-        results[rrf_results[0]] for index, rrf_results in enumerate(sorted_scores)
-    ]
-
-    return ranked_results
+        ranked_results = [
+            results[rrf_results[0]] for index, rrf_results in enumerate(sorted_scores)
+        ]
+        logging.info()
+        return ranked_results
+    
+    except exceptions.DatabaseStorageError as e:
+        raise
