@@ -9,7 +9,8 @@ client = TestClient(e_comm_app)
 @pytest.mark.integration
 class TestCreateProductEndpoint:
     def test_valid_input(self, valid_input_product_create, client_test_ready):
-        response = client_test_ready.post("/products/", json=valid_input_product_create.model_dump())
+        response = client_test_ready.post("/products/", 
+                                          json=valid_input_product_create.model_dump())
 
         assert response.status_code == 201
 
@@ -42,4 +43,27 @@ class TestUpdateProductEndpoint:
         assert updated_product_data["id"] == existing_product_id
         assert updated_product_data["name"]== json_input["name"]
         assert updated_product_data["price"] == json_input["price"]
-        
+
+@pytest.mark.integration
+class TestHybridSearchEndpoint:
+    def test_valid_input(self, client_test_ready):
+        response = client_test_ready.post("/search/",
+                               json={"product_search_query":"leggings"})
+    
+
+        assert response.status_code == 200
+
+        data_result = response.json()
+
+        assert len(data_result["product_search"]) > 0
+
+        for product in data_result["product_search"]:
+            assert product["name"] is not None
+            assert product["description"] is not None
+            assert product["brand"] is not None
+            assert product["category"] is not None
+            assert product["id"] is not None
+            assert product["price"] > 0
+
+            assert "embedding" not in product
+            assert "search_vector" not in product
