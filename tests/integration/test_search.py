@@ -60,6 +60,8 @@ class TestFallbackSearch:
                                                          limit=k,
                                                          model=models.EvalsProducts)
         assert len(result) == k
+        for product in result:
+            assert product.id is not None
 
 class TestHybridSearch:
     @pytest.mark.parametrize(
