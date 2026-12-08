@@ -124,12 +124,13 @@ def semantic_search_product(search_query: str,
 
 def fallback_product_search(
         session: Session,
-        limit: int = 10) -> list[Products]:
+        limit: int = 10,
+        model: type[DeclarativeBase] = Products) -> list[Products]:
     try:
         logging.info("Retrieving fallback product options")
-        stmt = (Select(Products)
-                .where(Products.is_active == True)
-                .order_by(Products.created_at.desc())
+        stmt = (Select(model)
+                .where(model.is_active == True)
+                .order_by(model.created_at.desc())
                 .limit(limit=limit))
 
         results = session.execute(stmt).scalars().all()
@@ -160,7 +161,7 @@ def hybrid_product_search(session: Session,
         list: a list of ORM objects
     """
     try:
-        logging.info()
+        logging.info("Attempting hybrid search")
         semantic_results = semantic_search_product(session=session,
                                                 search_query=search_query,
                                                 model=model)
@@ -191,7 +192,7 @@ def hybrid_product_search(session: Session,
         ranked_results = [
             results[rrf_results[0]] for index, rrf_results in enumerate(sorted_scores)
         ]
-        logging.info()
+        logging.info("Succesfully searched products using hybrid search")
         return ranked_results
     
     except exceptions.DatabaseStorageError as e:
