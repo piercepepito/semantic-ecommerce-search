@@ -1,6 +1,6 @@
 from app.database.db import Base
 
-from sqlalchemy import String, Text, DateTime, Uuid, ForeignKey, Boolean, Float
+from sqlalchemy import String, Text, DateTime, Uuid, ForeignKey, Boolean, Float, Computed
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import text
@@ -46,7 +46,17 @@ class Products(Base):
                         nullable=False)
     search_vector: Mapped[str] = mapped_column(
                         TSVECTOR,
-                        nullable=False)
+                        Computed(
+                            """
+                            to_tsvector(
+                                'english'::regconfig,
+                                COALESCE(name, '') || ' ' ||
+                                COALESCE(description, '') || ' ' ||
+                                COALESCE(brand, '') || ' ' ||
+                                COALESCE(category, '')
+                            )
+                            """,
+                            persisted=True))
     update_at: Mapped[datetime] = mapped_column(
                         DateTime(timezone=True),
                         server_default=text("now()"))
@@ -103,8 +113,19 @@ class EvalsProducts(Base):
     embedding: Mapped[list[float]] = mapped_column(
                         Vector(384),
                         nullable=False)
-    search_vector: Mapped[str] = mapped_column(TSVECTOR, 
-                            nullable=False)
+    search_vector: Mapped[str] = mapped_column(
+                        TSVECTOR,
+                        Computed(
+                            """
+                            to_tsvector(
+                                'english'::regconfig,
+                                COALESCE(name, '') || ' ' ||
+                                COALESCE(description, '') || ' ' ||
+                                COALESCE(brand, '') || ' ' ||
+                                COALESCE(category, '')
+                            )
+                            """,
+                            persisted=True))
     update_at: Mapped[datetime] = mapped_column(
                         DateTime(timezone=True),
                         server_default=text("now()"))
