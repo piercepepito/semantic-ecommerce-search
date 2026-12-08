@@ -29,3 +29,9 @@ class ProductUpdate(BaseModel):
     category: str = None
     attributes: dict[str, Any] | None = None
     price: float | None = None
+
+class ProductSearch(BaseModel):
+    product_search_query: str = Field(max_length=50)
+
+class ProductSearchResponse(BaseModel):
+    product_search: list[ProductResponse]
