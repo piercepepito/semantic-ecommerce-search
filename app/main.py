@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import routers_products
+from app.routers import routers_products, routers_search
 
 from contextlib import asynccontextmanager
 
@@ -27,5 +27,10 @@ e_comm_app = FastAPI(
     version ="1.0.0",
     lifespan=lifespan
 )
+routers = [
+    routers_products.router,
+    routers_search.router
+]
 
-e_comm_app.include_router(routers_products.router)
+for router in routers:
+    e_comm_app.include_router(router=router)
