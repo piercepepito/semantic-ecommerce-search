@@ -5,11 +5,13 @@ from typing import Any
 
 import json
 
+from app.services import cache_services
+
 import logging
 logger = logging.getLogger(__name__)
 
 def create_cache(prefix: str,
-                 cache_key: str,
+                 user_query: str,
                  value: Any,
                  ttl: int) -> bool:
     """
@@ -17,7 +19,7 @@ def create_cache(prefix: str,
 
     Args:
         prefix: a way of reprensenting the type of cached key
-        cache_key: the hashed string key
+        user_query: the user_query
         value: the output of the products using get endpoint
         ttl: time to live
     Returns:
@@ -26,7 +28,9 @@ def create_cache(prefix: str,
     try:
         logging.info(f"Creating cache key for {prefix}")
 
-        cached_key = f"{prefix}:{cache_key}"
+        hash_key = cache_services.create_hash(user_query)
+
+        cached_key = f"{prefix}:{hash_key}"
 
         redis_client.redis_cache.set(
             name= cached_key,
@@ -43,19 +47,20 @@ def create_cache(prefix: str,
         return False
 
 def retrieve_cache(prefix: str,
-                cache_key: str) -> list|None:
+                user_query: str) -> list|None:
     """
     Retrieving cached data from redis
 
     Args:
         prefix: a way of reprensenting the type of cached key
-        cache_key: the hashed string key
+        user_query: the hashed string key
     Return
         list|None: the returned listed products
     """
     try:
         logging.info("Retrieving cached value")
-        cached_key = f"{prefix}:{cache_key}"
+        hash_key = cache_services.create_hash(user_query=user_query)
+        cached_key = f"{prefix}:{hash_key}"
 
         cached_value = redis_client.redis_cache.get(cached_key)
 
