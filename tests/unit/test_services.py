@@ -2,7 +2,7 @@ import pytest
 
 from unittest.mock import Mock, patch
 
-from app.services import embedding
+from app.services import embedding, cache_services
 from sentence_transformers import util
 
 import time
@@ -93,3 +93,20 @@ class TestEmbedding:
         print(f"Average embedding time is: {mean} ms")
         print(f"Fastest run: {min_comp} ms")
         print(f"Slowest run: {max_comp} ms")
+
+class TestHashing:
+    @pytest.mark.parametrize(
+            "user_query",
+            [
+                ("shoes"), #normal user query
+                ("Running Shoes from Nike"), #mix of capital and non cpital letters
+                (" Tennis shoes from janik Sinner   ") #add whitespace in between
+            ]
+    )
+    def test_valid_input(self, user_query):
+
+        result = cache_services.create_hash(user_query)
+
+        assert len(result) == 64
+        assert isinstance(result, str)
+        assert result == cache_services.create_hash(user_query = user_query.strip().lower())
