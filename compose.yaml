@@ -1,4 +1,9 @@
 services:
+  cache:
+    image: redis:alpine
+    container_name: cache_products
+    ports:
+      - "6379:6389"
   web:
     build: .
     container_name: api_e_com_app
