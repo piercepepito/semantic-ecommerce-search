@@ -7,6 +7,11 @@ from app.core import exceptions
 from app.database.models import Products
 
 from app.services import embedding
+from app.cache import cache_service
+
+from app import config
+
+from app.utils import preprocessing_cache
 
 import logging
 logger = logging.getLogger(__name__)
@@ -123,17 +128,43 @@ def semantic_search_product(search_query: str,
         raise exceptions.DatabaseStorageError("An unexpected error occured while searching for similar products.") from e
 
 def fallback_product_search(
+        user_query: str,
         session: Session,
-        limit: int = 10,
+        limit: int = config.total_results,
         model: type[DeclarativeBase] = Products) -> list[Products]:
-    try:
-        logging.info("Retrieving fallback product options")
-        stmt = (Select(model)
-                .where(model.is_active == True)
-                .order_by(model.created_at.desc())
-                .limit(limit=limit))
+    """
+    A fallback search whenever hybrid search returns nothing. It takes the top k most recent added products into the db.
 
-        results = session.execute(stmt).scalars().all()
+    Args:
+        user_query: the user's product search query
+        session: an ORM session
+        limit: the total number of products returned
+        model: the ORM object being used in the db. Mainly used for testing or development purpose
+    Returns:
+        list: a list of either Products or EvalsTest objects
+    """
+    
+    try:
+        logging.info("Retrieving fallback product options through db")
+        cache_results = cache_service.retrieve_cache(prefix=config.prefix_fallback, 
+                                               user_query=user_query)
+        results = preprocessing_cache.preprocessing_retrieve_cache(cache_results=cache_results)
+
+        if results is None:
+            logging.info("Retrieving fallback product options through db")
+            stmt = (Select(model)
+                    .where(model.is_active == True)
+                    .order_by(model.created_at.desc())
+                    .limit(limit=limit))
+
+            results = session.execute(stmt).scalars().all()
+
+        logging.info("Creating cache for fallback results")
+        preprocess_results = preprocessing_cache.preprocessing_create_cache(search_results=results)
+        cache_service.create_cache(prefix=config.prefix_fallback, 
+                                   user_query=user_query,
+                                   value=preprocess_results,
+                                   ttl=config.ttl_cache)
         logging.info("Succesfully retrieved fallback product options")
         return results
 
