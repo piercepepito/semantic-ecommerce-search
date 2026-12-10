@@ -46,7 +46,7 @@ def valid_input_product_create():
     return products.ProductCreate.model_validate(input)
 
 @pytest.fixture
-def preprocessing_cache():
+def preprocessing_cache_fixture():
     """
     An evaluation sample set to check if the preprocessing would work for 
     the api endpoint
