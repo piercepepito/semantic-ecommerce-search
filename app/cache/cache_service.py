@@ -66,7 +66,10 @@ def retrieve_cache(prefix: str,
 
         logging.info("Succesfully retrieved cached value")
 
-        return json.loads(cached_value)
+        if cached_value is None:
+            return None
+        else:
+            return json.loads(cached_value)
     
     except redis.exceptions.RedisError as e:
         logging.exception("An error occured while trying to retrieve cached data")
