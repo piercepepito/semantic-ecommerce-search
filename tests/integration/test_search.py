@@ -47,16 +47,17 @@ class TestExactKeywordMatch:
 
 class TestFallbackSearch:
     @pytest.mark.parametrize(
-        "k",
+        "k, user_query",
         [
-            (5),
-            (9),
-            (4),
-            (12)
+            (5, "aaaa"),
+            (9, "bbbb"),
+            (4, "cccc"),
+            (12, "dddd")
         ]
     )
-    def test_fallback_search(self, create_session, k):
+    def test_fallback_search(self, create_session, k, user_query):
         result = search_products.fallback_product_search(session=create_session,
+                                                         user_query=user_query,
                                                          limit=k,
                                                          model=models.EvalsProducts)
         assert len(result) == k
