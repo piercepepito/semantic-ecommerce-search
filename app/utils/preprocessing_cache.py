@@ -22,3 +22,17 @@ def preprocessing_create_cache(search_results) -> list[dict]:
     ]
 
     return cache_input_product
+
+def preprocessing_retrieve_cache(cache_results: list[dict]) -> list[products.ProductResponse]:
+    """
+    Preprocess the retrieved cache results to be validated by FastAPI and used as the returned value in the endpoint
+
+    Args:
+        cache_result: the result of the func retrieve_cache
+    Returns:
+        list[products.ProductResponse]: 
+    """
+    return [
+            products.ProductResponse.model_validate(product) 
+            for product in cache_results
+            ]

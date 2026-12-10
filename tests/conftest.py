@@ -79,6 +79,26 @@ def preprocessing_cache_fixture():
                             update_at="2026-10-29 21:28:39+00:00"
                             )
             ]
+
+@pytest.fixture
+def preprocessing_create_cache_expected_result():
+    return [
+            {'name': 'ertiojngjkl', 'brand': 'adsfjbkdfsjhbk', 
+             'description': 'fgdbsfhijndjk', 'category': 'dfgsbjnkdfjnsk', 
+             'attributes': 
+                {'color': 'dsjkdfsjnk'}, 
+            'price': 30000.0, 
+            'id': '550e8400-e29b-41d4-a716-446655440000', 
+            'is_active': True, 
+            'created_at': '2026-10-29T21:28:39Z'}, 
+            {'name': 'ertdfsgnbgjkl', 'brand': 'adsfjbkdfsjhbk', 
+             'description': 'fgdbsfbhjjndjk', 'category': 'dfgsbjnkdfjnsk', 
+             'attributes': {'color': 'dsjkdfsjnk'}, 
+             'price': 12000.0, 
+             'id': '7c9e6679-7425-40de-944b-e07fc1f90ae7', 
+             'is_active': True, 
+             'created_at': '2026-10-29T21:28:39Z'}
+             ]
     
 
 @pytest.fixture
