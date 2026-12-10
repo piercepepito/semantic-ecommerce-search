@@ -8,6 +8,8 @@ from app.database.models import EvalsProducts
 from fastapi.testclient import TestClient
 from app.main import e_comm_app
 
+from app.database import models
+
 @pytest.fixture
 def create_session():
     db = next(get_db())
@@ -41,8 +43,43 @@ def valid_input_product_create():
     "price":589.99
     }
 
-
     return products.ProductCreate.model_validate(input)
+
+@pytest.fixture
+def preprocessing_cache():
+    """
+    An evaluation sample set to check if the preprocessing would work for 
+    the api endpoint
+    """
+    return  [
+            models.Products(id="550e8400-e29b-41d4-a716-446655440000", 
+                            name="ertiojngjkl",
+                            brand="adsfjbkdfsjhbk", 
+                            description="fgdbsfhijndjk",
+                            category="dfgsbjnkdfjnsk",
+                            attributes={
+                                "color":"dsjkdfsjnk"
+                            },
+                            price=30000,
+                            is_active=True,
+                            created_at="2026-10-29 21:28:39+00:00",
+                            update_at="2026-10-29 21:28:39+00:00"
+                            ),
+            models.Products(id="7c9e6679-7425-40de-944b-e07fc1f90ae7", 
+                            name="ertdfsgnbgjkl",
+                            brand="adsfjbkdfsjhbk", 
+                            description="fgdbsfbhjjndjk",
+                            category="dfgsbjnkdfjnsk",
+                            attributes={
+                                "color":"dsjkdfsjnk"
+                            },
+                            price=12000,
+                            is_active=True,
+                            created_at="2026-10-29 21:28:39+00:00",
+                            update_at="2026-10-29 21:28:39+00:00"
+                            )
+            ]
+    
 
 @pytest.fixture
 def eval_set_metrics():
