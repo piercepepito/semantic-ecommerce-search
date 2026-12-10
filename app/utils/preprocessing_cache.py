@@ -32,7 +32,10 @@ def preprocessing_retrieve_cache(cache_results: list[dict]) -> list[products.Pro
     Returns:
         list[products.ProductResponse]: 
     """
-    return [
-            products.ProductResponse.model_validate(product) 
-            for product in cache_results
-            ]
+    if cache_results is None:
+        return None
+    else:
+        return [
+                products.ProductResponse.model_validate(product) 
+                for product in cache_results
+                ]
