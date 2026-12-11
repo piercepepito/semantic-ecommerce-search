@@ -193,39 +193,53 @@ def hybrid_product_search(session: Session,
         list: a list of ORM objects
     """
     try:
-        logging.info("Attempting hybrid search")
-        semantic_results = semantic_search_product(session=session,
-                                                search_query=search_query,
-                                                embedding_services=embedding_services,
-                                                model=model)
-        exact_keyword_results = exact_keyword_search(session=session,
+        logging.info("Retrieving cache from hybrid search result")
+        cache_results = cache_service.retrieve_cache(prefix=config.prefix_hybrid, 
+                                                       user_query=search_query)
+        ranked_results = preprocessing_cache.preprocessing_retrieve_cache(cache_results=cache_results)
+
+        if ranked_results is None:
+            semantic_results = semantic_search_product(session=session,
                                                     search_query=search_query,
+                                                    embedding_services=embedding_services,
                                                     model=model)
+            exact_keyword_results = exact_keyword_search(session=session,
+                                                        search_query=search_query,
+                                                        model=model)
 
-        search_list_append = list(enumerate(exact_keyword_results)) + list(enumerate(semantic_results))
+            search_list_append = list(enumerate(exact_keyword_results)) + list(enumerate(semantic_results))
 
-        uuids = set([uuid.id for position, uuid in search_list_append])
+            uuids = set([uuid.id for position, uuid in search_list_append])
 
-        product_position_score={}
-        for uuid_index, uuid in enumerate(uuids):
-            indices = [position+1 for position, value_append in search_list_append if value_append.id == uuid]
+            product_position_score={}
+            for uuid_index, uuid in enumerate(uuids):
+                indices = [position+1 for position, value_append in search_list_append if value_append.id == uuid]
 
-            rrf_initial = [_compute_RRF(rank = position) for position in indices]
-            rrf = _sum_nums(*rrf_initial)
+                rrf_initial = [_compute_RRF(rank = position) for position in indices]
+                rrf = _sum_nums(*rrf_initial)
 
-            product_position_score[uuid] = rrf
+                product_position_score[uuid] = rrf
 
-        sorted_scores = sorted(product_position_score.items(), key=lambda item: item[1], reverse=True)
+            sorted_scores = sorted(product_position_score.items(), key=lambda item: item[1], reverse=True)
 
-        results = {
-            product.id: product
-            for product in exact_keyword_results + semantic_results
-        }
+            results = {
+                product.id: product
+                for product in exact_keyword_results + semantic_results
+            }
 
-        ranked_results = [
-            results[rrf_results[0]] for index, rrf_results in enumerate(sorted_scores)
-        ]
-        logging.info("Succesfully searched products using hybrid search")
+            ranked_results = [
+                results[rrf_results[0]] for index, rrf_results in enumerate(sorted_scores)
+            ]
+            logging.info("Succesfully searched products using hybrid search")
+
+        if len(ranked_results) > 0:
+            logging.info("Creating cache for hybrid searched result")
+            preprocess_results = preprocessing_cache.preprocessing_create_cache(search_results=ranked_results)
+            cache_service.create_cache(prefix=config.prefix_hybrid, 
+                                        user_query=search_query,
+                                        value=preprocess_results,
+                                        ttl=config.ttl_cache)
+
         return ranked_results
     
     except exceptions.DatabaseStorageError as e:
