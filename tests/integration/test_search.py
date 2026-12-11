@@ -77,4 +77,3 @@ class TestHybridSearch:
                                                         search_query=search_query,
                                                         model=models.EvalsProducts)
         assert len(results) >= 0
-    
