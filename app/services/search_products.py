@@ -195,8 +195,9 @@ def hybrid_product_search(session: Session,
     try:
         logging.info("Retrieving cache from hybrid search result")
         cache_results = cache_service.retrieve_cache(prefix=config.prefix_hybrid, 
-                                                       user_query=search_query)
-        ranked_results = preprocessing_cache.preprocessing_retrieve_cache(cache_results=cache_results)
+                                                    user_query=search_query)
+        ranked_results = preprocessing_cache.preprocessing_retrieve_cache(
+                                                    cache_results=cache_results)
 
         if ranked_results is None:
             semantic_results = semantic_search_product(session=session,
