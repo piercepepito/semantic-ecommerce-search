@@ -116,3 +116,31 @@ Baseline search results for fallback option is at 628 ms, but does not show any 
 #### Is it still worth it?
 
 Despite having a small difference in between cache hits and misses, it is still important to use caching for the fallback option mainly because it eases up the usage of the database, and gives more space for other database operations.
+
+## Running the System
+
+### 1. Build and start the application
+
+Build the Docker image and start the application containers in the background:
+
+```bash
+docker compose up -d --build
+```
+
+### 2. Run the test suite
+
+Execute the test suite inside the `web` container:
+
+```bash
+docker compose exec web python -m pytest -v
+```
+
+The `-v` flag enables verbose output, displaying individual test names and their results.
+
+### 3. Stop the application
+
+Stop and remove the running containers:
+
+```bash
+docker compose down
+```
