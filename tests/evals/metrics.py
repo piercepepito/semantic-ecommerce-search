@@ -1,5 +1,11 @@
 from app.database.models import EvalsProducts
 
+import time
+
+from app import config
+from app.cache.redis_client import redis_cache
+from app.services import cache_services
+
 def compute_recall(products: list[EvalsProducts], 
                    expected_ids: list) -> float:
     """
@@ -70,3 +76,38 @@ def compute_mrr(products: list[EvalsProducts],
     
     except ZeroDivisionError:
         raise()
+
+def compute_execution_time_hybrid(client, 
+                                  search_query: str,
+                                  n:float = 100,
+                                  cache_use=False,
+                                  prefix: str = None) -> list:
+    """
+    Computes for how long the hybrid search function executes
+
+    Args:
+        client: client
+        searhc_query: the query of the user
+        n: sample size
+    Returns:
+        list: a list of all time recorded, which has a len of n
+    """
+    execution_results = []
+    for x in range(n):
+        start=time.perf_counter()
+        _ = client.post("/search/", json={"product_search_query":search_query})
+        end=time.perf_counter()
+
+        #record the execution time
+        execution_time = end-start
+        execution_results.append(execution_time)
+
+        if cache_use==False:
+            #delete the key
+            cache_key = prefix + ":" + cache_services.create_hash(user_query=search_query)
+            delete_result = redis_cache.delete(cache_key)
+
+            if delete_result == 0:
+                raise Exception("Unable to delete redis cache key")
+        
+    return execution_results
