@@ -76,3 +76,43 @@ This shows that overall, the hybrid search has improved on both Recall and Preci
 The metrics can be further improved with hyper parameter optimization and a larger test eval set.
 
 ## Performance
+
+An evaluation function has been applied to test the performance of the caching function, a *sample size of 500* for each test is being done to check the speed and efficiency of the hybrid search system, with varying cache hit rates. The experiment will be broken down by hybrid and fallback options. 
+
+Note: Hit rates in this case are all assumptions because there is not enough data to know the actual cache hit rate.
+
+These are the results:
+
+### Hybrid Search Performance
+Baseline execution time whith 0% cache hit: 509.28 ms
+ 
+| Hybrid Cache Hit Rate | Execution Time | % Difference |
+| :--- | :--- | :--- |
+| 10.0% | 493.84 ms | 3.12% |
+| 20.0% | 485.00 ms | 4.76% |
+| 30.0% | 439.08 ms | 13.78% |
+| 40.0% | 424.87 ms| 16.57% |
+| 50.0% | 212.41 ms | 58.29% |
+| 100.0% | 4.44 ms | 99.10% |
+
+It is only when the hybrid cache hit rate is at 30% do we see any substantial improvement in performance which is at 30%. Nearly 60% of savings when there is a cache hit rate of 50%. In order to better improve this function, we would need real data to optimze this section.
+
+### Falback Search Performance
+
+Baseline exeuction time with 0% cache hit rate for fallback search: 628.80 s
+
+| Fallback Cache Hit Rate | Execution Time | % Difference |
+| :--- | :--- |:--- |
+| 10.0% | 543.81 ms | 13.51% |
+| 15.0% | 556.43 ms | 11.51% |
+| 20.0% | 514.85 ms | 18.12% |
+| 25.0% | 507.32 ms| 19.32% |
+| 30.0% | 534.73 ms| 14.96% |
+| 100.0% | 473.97 ms| 24.62% |
+
+
+Baseline search results for fallback option is at 628 ms, but does not show any major improvement from 10% to 30%. This is mainly due to the operational cost to run and implies that it is not very heavy to compute for the fallback search.
+
+#### Is it still worth it?
+
+Despite having a small difference in between cache hits and misses, it is still important to use caching for the fallback option mainly because it eases up the usage of the database, and gives more space for other database operations.
