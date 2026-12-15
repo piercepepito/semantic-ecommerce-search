@@ -128,8 +128,8 @@ def semantic_search_product(search_query: str,
         raise exceptions.DatabaseStorageError("An unexpected error occured while searching for similar products.") from e
 
 def fallback_product_search(
-        user_query: str,
         session: Session,
+        user_query: str = config.fallback_search_query,
         limit: int = config.total_results,
         model: type[DeclarativeBase] = Products) -> list[Products]:
     """
@@ -143,11 +143,11 @@ def fallback_product_search(
     Returns:
         list: a list of either Products or EvalsTest objects
     """
-    
+    fallback_search_query = config.fallback_search_query
     try:
         logging.info("Retrieving fallback product options through db")
         cache_results = cache_service.retrieve_cache(prefix=config.prefix_fallback, 
-                                               user_query=user_query)
+                                                     user_query=user_query)
         results = preprocessing_cache.preprocessing_retrieve_cache(cache_results=cache_results)
 
         if results is None:
@@ -161,9 +161,9 @@ def fallback_product_search(
 
         logging.info("Creating cache for fallback results")
         preprocess_results = preprocessing_cache.preprocessing_create_cache(search_results=results)
-        fallback_search_query=config.fallback_search_query
+        #fallback_search_query=config.fallback_search_query
         cache_service.create_cache(prefix=config.prefix_fallback, 
-                                   user_query=fallback_search_query,
+                                   user_query=user_query,
                                    value=preprocess_results,
                                    ttl=config.ttl_cache)
         logging.info("Succesfully retrieved fallback product options")

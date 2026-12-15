@@ -50,8 +50,7 @@ def hybrid_search_endpoint(
 
         if len(search_result) == 0:
             logging.info("Unable to find search results. Using fallback product search.")
-            search_result = fallback_product_search(session=session, 
-                                                    user_query=search_query.product_search_query)   
+            search_result = fallback_product_search(session=session)   
 
         logging.info("Succesfully found products")
         return {"product_search":search_result}
