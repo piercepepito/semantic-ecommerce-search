@@ -104,4 +104,30 @@ class TestHybridSearch:
 
         mock_cache_service.create_cache.assert_not_called()
 
+class TestFallbackSearch:
+    @patch("app.services.search_products.Session")
+    @patch("app.services.search_products.cache_service")
+    def test_valid_search_inputs(self, mock_cache_service, mock_session, 
+                                 preprocessing_cache_fixture):
+
+        mock_cache_service.retrieve_cache.return_value = None
+
+        mock_session.execute.return_value.scalars.return_value.all.return_value = preprocessing_cache_fixture
+        mock_user_query = "random query"
+
+        results = search_products.fallback_product_search(user_query=mock_user_query,
+                                                          session=mock_session,
+                                                          model= Products)
+
+        assert results == preprocessing_cache_fixture
+
+        preprocess_results = preprocessing_cache.preprocessing_create_cache(results)
+        mock_cache_service.create_cache.assert_called_once_with(
+            prefix=config.prefix_fallback,
+            user_query=config.fallback_search_query,
+            value=preprocess_results,
+            ttl = config.ttl_cache
+        )
+
+
         
