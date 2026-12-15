@@ -53,6 +53,17 @@ The configuration of the search algorithm is broken down into 4 main parts:
     2. Since this is a portoflio project, and the data being added is only the datetime it is being created, this is being used as the fallback.
     3. In order not to waste redis memory, only a single cache key is used for all fallback product searches.
 
+## Caching
+Caching is applied to both hybrid and fallback search options for the following purposes: Speed, and optimization of database resources.
+
+1. Hybrid Search Caching
+    1. Since hybrid search requires to run both exact keyword search and a semantic keyword search, it would take a lot of time process everything. Results under the Performance section is showed the difference with varying cache hit rates.
+2. Fallback Search Caching
+    1. Only a singular key is being used for this cache. Since all None results from hybrid cache will go to the same fallback option products, it would make sense to only use a single key. 
+        1. By using only a single key, we save a lot of memory in Redis, and can allocate the remaining memory for other hybrid searches.
+
+Cache eviction is done by doing a Least Recently Used type to clean up any old data.
+
 ## Evaluation
 
 The performance of the hybrid search system is mainly broken down into 2 systems which are the following:
