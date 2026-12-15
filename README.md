@@ -51,6 +51,7 @@ The configuration of the search algorithm is broken down into 4 main parts:
 4. Fallback Search Option
     1. In case the user query doesn't match any products on both the semantic and exact keyword search, then a fallback option is used.
     2. Since this is a portoflio project, and the data being added is only the datetime it is being created, this is being used as the fallback.
+    3. In order not to waste redis memory, only a single cache key is used for all fallback product searches.
 
 ## Evaluation
 
@@ -97,7 +98,7 @@ Baseline execution time whith 0% cache hit: 509.28 ms
 
 It is only when the hybrid cache hit rate is at 30% do we see any substantial improvement in performance which is at 30%. Nearly 60% of savings when there is a cache hit rate of 50%. In order to better improve this function, we would need real data to optimze this section.
 
-### Falback Search Performance
+### Fallback Search Performance
 
 Baseline exeuction time with 0% cache hit rate for fallback search: 628.80 s
 
