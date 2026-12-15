@@ -113,13 +113,15 @@ class TestFallbackSearch:
         mock_cache_service.retrieve_cache.return_value = None
 
         mock_session.execute.return_value.scalars.return_value.all.return_value = preprocessing_cache_fixture
-        mock_user_query = "random query"
 
-        results = search_products.fallback_product_search(user_query=mock_user_query,
-                                                          session=mock_session,
+        results = search_products.fallback_product_search(session=mock_session,
                                                           model= Products)
 
         assert results == preprocessing_cache_fixture
+
+        mock_cache_service.retrieve_cache.assert_called_once_with(prefix=config.prefix_fallback,
+                                                                  user_query=config.fallback_search_query)
+
 
         preprocess_results = preprocessing_cache.preprocessing_create_cache(results)
         mock_cache_service.create_cache.assert_called_once_with(
