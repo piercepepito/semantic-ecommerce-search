@@ -143,7 +143,7 @@ def fallback_product_search(
     Returns:
         list: a list of either Products or EvalsTest objects
     """
-    fallback_search_query = config.fallback_search_query
+
     try:
         logging.info("Retrieving fallback product options through db")
         cache_results = cache_service.retrieve_cache(prefix=config.prefix_fallback, 
@@ -161,7 +161,7 @@ def fallback_product_search(
 
         logging.info("Creating cache for fallback results")
         preprocess_results = preprocessing_cache.preprocessing_create_cache(search_results=results)
-        #fallback_search_query=config.fallback_search_query
+
         cache_service.create_cache(prefix=config.prefix_fallback, 
                                    user_query=user_query,
                                    value=preprocess_results,
