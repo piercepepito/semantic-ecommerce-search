@@ -104,6 +104,9 @@ def compute_execution_time_hybrid(client,
 
         if cache_use==False:
             #delete the key
+            if prefix == config.prefix_fallback:
+                search_query = config.fallback_search_query
+
             cache_key = prefix + ":" + cache_services.create_hash(user_query=search_query)
             delete_result = redis_cache.delete(cache_key)
 

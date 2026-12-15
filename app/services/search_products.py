@@ -161,8 +161,9 @@ def fallback_product_search(
 
         logging.info("Creating cache for fallback results")
         preprocess_results = preprocessing_cache.preprocessing_create_cache(search_results=results)
+        fallback_search_query=config.fallback_search_query
         cache_service.create_cache(prefix=config.prefix_fallback, 
-                                   user_query=user_query,
+                                   user_query=fallback_search_query,
                                    value=preprocess_results,
                                    ttl=config.ttl_cache)
         logging.info("Succesfully retrieved fallback product options")

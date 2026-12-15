@@ -285,7 +285,7 @@ class TestHybridSearchEndpoint:
 
     def test_fallback_cache_hit(self, client_test_ready, 
                             preprocessing_cache_fixture,
-                            n=100):
+                            n=500):
         search_query = "some random bullshit no one needs to know"
 
         #retrieve sample size for hybrid search no cache
